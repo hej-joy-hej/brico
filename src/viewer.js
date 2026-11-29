@@ -502,7 +502,10 @@ export class Viewer {
   }
 
   setHighlight(mesh) {
-    if (this.highlight === mesh) return;
+    mesh = mesh || null;
+    // highlightParts() clears `highlight` but leaves hoverSet filled, so a later
+    // clear (pointer leaving the part) must still wipe that set.
+    if (this.highlight === mesh && (mesh || !this.hoverSet.length)) return;
     this.highlight = mesh;
     this.hoverSet = mesh ? [mesh] : [];
     this.#paint();
