@@ -246,7 +246,7 @@ export const mechanism = {
       ],
     },
     {
-      pivot: [0.0, -489.712], // swivel axis (x, y in mm); vertical in Fusion
+      pivot: [0.0, -487.68], // swivel axis (x, y in mm); vertical in Fusion
       members: [
         'Front Tubes Assembly:2+Wheel Forks:1',
         'Configuration 1:2',
