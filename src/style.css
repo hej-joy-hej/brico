@@ -1,0 +1,239 @@
+:root {
+  --bg: #f4f2ee;
+  --paper: #fbfaf8;
+  --ink: #1d1c1a;
+  --muted: #74706a;
+  --line: #e3dfd8;
+  --accent: #3d5bd9;
+  --tubes: #808e36;
+  --printed: #a8a0d9;
+  --fixed: #a0a0a0;
+  --panel-w: 400px;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; }
+a { color: inherit; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; }
+
+/* "Brico" sits at the top left, above the floating sidebar card */
+.wordmark {
+  position: absolute; top: 14px; left: 20px; z-index: 3;
+  font-weight: 600; font-size: 18px; letter-spacing: -0.01em; text-decoration: none;
+}
+.crumbs:empty { display: none; }
+/* breadcrumb trail, in a pill at the top of the sidebar card */
+.crumbs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 13px; color: var(--muted); min-width: 0;
+  align-self: flex-start; margin: 14px 20px 0; padding: 4px 12px;
+  background: #f1efea; border: 1px solid var(--line); border-radius: 999px;
+}
+.crumbs > * { white-space: nowrap; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs span { color: var(--ink); }
+.crumbs i { font-style: normal; color: var(--line); }
+
+.layout { flex: 1; position: relative; min-height: 0; }
+.stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #fff 0%, var(--bg) 70%); }
+.stage canvas { display: block; }
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.dim-label {
+  font: 500 11px 'JetBrains Mono', monospace; background: var(--paper); border: 1px solid var(--line);
+  padding: 2px 6px; border-radius: 4px; color: var(--ink);
+}
+.stage-hint { position: absolute; right: 16px; bottom: 12px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px;
+  padding: 4px 8px; border-radius: 4px; white-space: nowrap; z-index: 3;
+}
+.loading {
+  position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center;
+  font-size: 13px; color: var(--muted); z-index: 4;
+}
+.loading .bar { width: 200px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.loading i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.2s; }
+
+.stage-controls { position: absolute; right: 16px; top: 52px; /* level with the sidebar card */ display: flex; flex-direction: column; gap: 12px; align-items: stretch; z-index: 2; max-height: calc(100% - 68px); overflow-y: auto; }
+.ctl-card {
+  background: rgba(251, 250, 248, 0.92); backdrop-filter: blur(6px); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; width: 270px;
+}
+.ctl-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.ctl-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+.colour-row + .colour-row { margin-top: 10px; }
+.colour-label { font-size: 13px; display: block; margin-bottom: 5px; }
+.swatches { display: flex; gap: 6px; }
+.swatch {
+  width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); background: var(--c);
+  cursor: pointer; padding: 0; position: relative;
+}
+.swatch.on { outline: 2px solid var(--ink); outline-offset: 2px; }
+.swatch.custom { background: conic-gradient(#e44, #ee4, #4e4, #4ee, #44e, #e4e, #e44); overflow: hidden; }
+.swatch.custom input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.fold input[type='range'] { width: 100%; accent-color: var(--ink); }
+
+/* floating sidebar card on the left: breadcrumbs on top, page content scrolling below */
+.sidebar {
+  position: absolute; left: 16px; top: 52px; bottom: 16px; width: var(--panel-w); z-index: 2;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(251, 250, 248, 0.96); backdrop-filter: blur(6px); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+.panel { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 32px; }
+.panel h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; margin: 4px 0 10px; }
+.panel h3 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 26px 0 8px; }
+.panel h3 .sub { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.panel p { font-size: 14px; line-height: 1.55; margin: 0 0 8px; }
+.lede { color: #3a3834; }
+.kicker { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.count { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+.downloads { display: flex; gap: 8px; margin: 14px 0 4px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-decoration: none;
+  border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 6px;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list a {
+  display: flex; align-items: center; gap: 8px; padding: 8px 6px; text-decoration: none; font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.list a:hover { background: #f1efea; }
+.list .name { flex: 1; }
+.list .meta { font-size: 12px; color: var(--muted); }
+.list .qty { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); min-width: 28px; text-align: right; }
+.list.cards a { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; padding: 11px 12px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; background: var(--fixed); }
+.dot.tubes { background: var(--tubes); }
+.dot.printed { background: var(--printed); }
+
+.dims { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dims th { text-align: left; font-weight: 500; color: var(--muted); width: 70px; }
+.dims td, .dims th { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.dims td { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+.dims .in { color: var(--muted); text-align: right; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 12px 0 0; cursor: pointer; }
+
+.selection { border: 1px solid var(--accent); border-radius: 8px; padding: 12px; margin: 14px 0 0; background: #f3f5fd; }
+.sel-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.sel-name { font-weight: 600; margin: 2px 0 10px; }
+.sel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.fusion { margin-top: 24px; font-size: 12px; color: var(--muted); }
+.fusion summary { cursor: pointer; }
+.fusion dl { display: grid; grid-template-columns: 90px 1fr; gap: 4px 8px; margin: 8px 0 0; }
+.fusion dd { margin: 0; word-break: break-word; }
+
+@media (max-width: 860px) {
+  .layout { display: flex; flex-direction: column; overflow-y: auto; }
+  .stage { position: relative; inset: auto; height: 58vh; flex: none; }
+  .wordmark { top: 12px; left: 16px; }
+  .sidebar { position: static; width: auto; margin: 12px; overflow: visible; }
+  .panel { overflow: visible; }
+  .ctl-card { width: auto; }
+  .stage-hint { display: none; }
+  .flyout { display: none !important; } /* no hover on phones: tapping a card opens its subassembly */
+}
+
+.ctl-title.spaced { margin-top: 12px; }
+
+.pin { pointer-events: auto; }
+.pin-btn { padding: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); cursor: pointer; }
+.pin-row {
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.pin-row .btn { cursor: pointer; padding: 6px 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+.pin-note {
+  font-size: 12px; background: rgba(251, 250, 248, 0.95); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px;
+}
+kbd {
+  font: 500 11px 'JetBrains Mono', monospace; border: 1px solid currentColor; border-radius: 4px;
+  padding: 0 4px; opacity: 0.7;
+}
+
+/* pinned controls sit beside the tube end, pushed outward so they don't cover the frame */
+.pin > * { display: flex; }
+.pin.pin-right > * { transform: translateX(calc(50% + 6px)); }
+.pin.pin-left > * { transform: translateX(calc(-50% - 6px)); }
+
+/* on the main page the first section heading sits right under the breadcrumb */
+.panel #selection:empty + h3 { margin-top: 6px; }
+
+/* size label above each group of fasteners */
+.size-label { font-size: 12px; color: var(--muted); margin: 12px 0 2px; }
+.size-label a { color: inherit; text-decoration: none; }
+.size-label a:hover { color: var(--ink); }
+
+/* main page: each subassembly is a card with its parts listed inside */
+.sub-card { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; background: #fff; overflow: hidden; }
+.sub-card-head {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 14px; font-weight: 600;
+  text-decoration: none; border-bottom: 1px solid var(--line); background: #f7f5f1;
+}
+a.sub-card-head:hover { background: #f1efea; }
+.sub-card-head .name { flex: 1; }
+.sub-card-head .qty { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); }
+.sub-card .list a { padding-left: 12px; padding-right: 12px; }
+.sub-card .list li:last-child a { border-bottom: 0; }
+
+/* ---- parts cards (main page) ---- */
+.tree-card { padding: 10px 6px 6px; }
+.card-pill {
+  display: flex; align-items: baseline; gap: 8px; margin: 2px 8px 4px; padding: 0;
+  font-size: 15px; font-weight: 600; text-decoration: none; color: var(--ink);
+}
+.card-pill .qty { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); }
+.tree-card .tlist, .tlist .tlist { list-style: none; margin: 0; padding: 0; }
+.tnode { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; font-size: 14px; text-decoration: none; border-radius: 4px; }
+a.tnode:hover { background: #f1efea; }
+.tnode .tlabel { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tgroup { height: 26px; margin-top: 4px; }
+.tgroup .tlabel { font-size: 12px; color: var(--muted); }
+.tmeta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.tqty { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); min-width: 28px; text-align: right; }
+
+/* parts sit indented under their card pill; fasteners indent once more under their size */
+.tree-card > .tlist { padding-left: 14px; }
+.tlist .tlist { padding-left: 14px; }
+
+/* subassembly cards are clickable as a whole */
+.tree-card[data-sub] { cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+/* hover uses the same blue as the hover outline in the model: light tint for the card, a step stronger for a part row */
+.tree-card[data-sub]:hover { border-color: rgba(61, 91, 217, 0.55); background: #f3f5fd; }
+.tree-card a.tnode:hover { background: #e3e8fb; }
+
+/* subassembly cards show just their name; their parts appear in the flyout beside the sidebar */
+.tree-card[data-sub] > .tlist { display: none; }
+.tree-card[data-sub] { padding-bottom: 8px; }
+.tree-card[data-sub] .card-pill { margin-bottom: 0; }
+.card-pill .chev { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+.tree-card.flying { border-color: rgba(61, 91, 217, 0.55); background: #f3f5fd; }
+.flyout {
+  position: fixed; z-index: 5; width: 280px; padding: 10px 6px 6px;
+  background: rgba(251, 250, 248, 0.98); backdrop-filter: blur(6px); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+}
+.flyout[hidden] { display: none; }
+.fly-title {
+  display: flex; align-items: baseline; gap: 8px; margin: 2px 8px 6px; font-size: 15px; font-weight: 600;
+  text-decoration: none; color: var(--ink);
+}
+.fly-title .qty { font: 500 12px 'JetBrains Mono', monospace; color: var(--muted); }
+.flyout .tlist { list-style: none; margin: 0; padding: 0; }
+.flyout a.tnode:hover { background: #e3e8fb; }
+
+/* open / folded switch */
+.segmented { display: flex; background: #ece9e3; border-radius: 8px; padding: 3px; gap: 3px; }
+.segmented button {
+  flex: 1; border: 0; background: transparent; padding: 6px 0; border-radius: 6px; font: 500 13px Inter, system-ui, sans-serif;
+  color: var(--muted); cursor: pointer;
+}
+.segmented button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }

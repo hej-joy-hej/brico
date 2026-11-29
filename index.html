@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brico rollator</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="stage" id="stage">
+        <div class="loading" id="loading"><span>Loading model</span><div class="bar"><i id="loadbar"></i></div></div>
+        <div class="tooltip" id="tooltip" hidden></div>
+        <div class="stage-controls" id="stage-controls"></div>
+        <div class="stage-hint">Drag to rotate · right-drag to pan · scroll to zoom · drag a front wheel to swivel it</div>
+      </section>
+      <a href="#/" class="wordmark">Brico</a>
+      <aside class="sidebar" id="sidebar">
+        <nav class="crumbs" id="crumbs"></nav>
+        <div class="panel" id="panel"></div>
+      </aside>
+      <div class="flyout" id="flyout" hidden></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
